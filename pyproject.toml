@@ -37,7 +37,15 @@ classifiers = [
 requires-python = ">=3.10"
 dependencies = [
     "itk >= 5.4.8, == 5.4.*",
+    "cuda-pathfinder >= 1.3.4, == 1.*",
 ]
+
+[project.optional-dependencies]
+# CUDA runtime from NVIDIA's Python packages instead of a CUDA installation.
+# cuda-toolkit is a package without libraries; the wheel build workflow restricts
+# it to the CUDA major version of the wheel and at least the minor version it is
+# built with, e.g. ">= 12.8, < 13". Older minor versions are not tested.
+ctk = ["cuda-toolkit[cudart]"]
 
 [project.urls]
 Download = "https://github.com/RTKConsortium/ITKCudaCommon"
