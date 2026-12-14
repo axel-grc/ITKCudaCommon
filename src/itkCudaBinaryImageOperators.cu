@@ -15,7 +15,11 @@
  *  limitations under the License.
  *
  *=========================================================================*/
+// This file instantiates the operators that the header declares extern: keep
+// both lists in sync.
+#define ITK_TEMPLATE_EXPLICIT_CudaBinaryImageOperators
 #include "itkCudaBinaryImageOperators.h"
+#include "itkCudaBinaryImageOperators.hcu"
 #include "CudaCommonExport.h"
 
 namespace itk

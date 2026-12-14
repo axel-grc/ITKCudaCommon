@@ -25,6 +25,7 @@
 #  undef ITK_STATIC
 #endif
 
+#include "CudaCommonExport.h"
 #include "itkIntTypes.h"
 #include "itkNumericTraits.h"
 
@@ -212,6 +213,118 @@ CudaMaskNegatedImage(itk::SizeValueType numberOfPixels,
 
 } // namespace itk
 
-#include "itkCudaBinaryImageOperators.hcu"
+#endif
+/** Explicit instantiations */
+#ifndef ITK_TEMPLATE_EXPLICIT_CudaBinaryImageOperators
+// CudaCommon compiles these operators for the pixel types below in
+// src/itkCudaBinaryImageOperators.cu. Other translation units, CUDA ones included, use
+// these instantiations instead of compiling them again. CUDA translation units
+// can include itkCudaBinaryImageOperators.hcu explicitly to instantiate
+// additional pixel types.
+//
+// IMPORTANT: Since within the same compilation unit,
+//            ITK_TEMPLATE_EXPLICIT_<classname> defined and undefined states
+//            need to be considered. This code *MUST* be *OUTSIDE* the header
+//            guards.
+#if defined(CudaCommon_EXPORTS)
+//   We are building this library
+#  define CudaCommon_EXPORT_EXPLICIT ITK_TEMPLATE_EXPORT
+#else
+//   We are using this library
+#  define CudaCommon_EXPORT_EXPLICIT CudaCommon_EXPORT
+#endif
+namespace itk
+{
 
+ITK_GCC_PRAGMA_DIAG_PUSH()
+ITK_GCC_PRAGMA_DIAG(ignored "-Wattributes")
+
+// Keep the full parameter list visible here: MSVC rejects decltype(OP<T>) in
+// explicit instantiation declarations (C2206).
+#define CudaCommon_EXTERN_BINARY_PARAMS(T) itk::SizeValueType, const T *, const T *, T *, T, T
+#define CudaCommon_EXTERN_DIVIDE_OR_ZERO_OUT_PARAMS(T) itk::SizeValueType, const T *, const T *, T *, T, T, T, T
+#define CudaCommon_EXTERN_WEIGHTED_ADD_PARAMS(T)                                            \
+  itk::SizeValueType, const T *, const T *, T *, T, T, typename NumericTraits<T>::RealType, \
+    typename NumericTraits<T>::RealType
+#define CudaCommon_EXTERN_MASK_PARAMS(PIXEL, MASK) \
+  itk::SizeValueType, const PIXEL *, const MASK *, PIXEL *, PIXEL, MASK, MASK, PIXEL
+
+#define CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, T, PARAMS) \
+  extern template CudaCommon_EXPORT_EXPLICIT void OP<T>(PARAMS(T));
+
+#define CudaCommon_EXTERN_INTEGER_OPERATOR(OP, PARAMS)                              \
+  CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, signed char, PARAMS)                 \
+    CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, unsigned char, PARAMS)             \
+      CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, short, PARAMS)                   \
+        CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, unsigned short, PARAMS)        \
+          CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, int, PARAMS)                 \
+            CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, unsigned int, PARAMS)      \
+              CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, long, PARAMS)            \
+                CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, unsigned long, PARAMS) \
+                  CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, long long, PARAMS)   \
+                    CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, unsigned long long, PARAMS)
+
+#define CudaCommon_EXTERN_OPERATOR(OP, PARAMS)                                                               \
+  CudaCommon_EXTERN_INTEGER_OPERATOR(OP, PARAMS) CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, float, PARAMS) \
+    CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, double, PARAMS)
+
+CudaCommon_EXTERN_OPERATOR(CudaAddImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaSubtractImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaMultiplyImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaDivideImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaMaximumImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaMinimumImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaPowImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaAtan2Image, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaDivideOrZeroOutImage, CudaCommon_EXTERN_DIVIDE_OR_ZERO_OUT_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaWeightedAddImage, CudaCommon_EXTERN_WEIGHTED_ADD_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaBinaryMagnitudeImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaConstrainedValueAdditionImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaConstrainedValueDifferenceImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_INTEGER_OPERATOR(CudaModulusImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_INTEGER_OPERATOR(CudaAndImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_INTEGER_OPERATOR(CudaOrImage, CudaCommon_EXTERN_BINARY_PARAMS);
+CudaCommon_EXTERN_INTEGER_OPERATOR(CudaXorImage, CudaCommon_EXTERN_BINARY_PARAMS);
+
+#define CudaCommon_EXTERN_MASK_TYPE(OP, PIXEL, MASK) \
+  extern template CudaCommon_EXPORT_EXPLICIT void OP<PIXEL, MASK>(CudaCommon_EXTERN_MASK_PARAMS(PIXEL, MASK));
+
+#define CudaCommon_EXTERN_MASK(PIXEL, MASK) \
+  CudaCommon_EXTERN_MASK_TYPE(CudaMaskImage, PIXEL, MASK) CudaCommon_EXTERN_MASK_TYPE(CudaMaskNegatedImage, PIXEL, MASK)
+
+#define CudaCommon_EXTERN_INTEGER_MASKS(PIXEL)                                               \
+  CudaCommon_EXTERN_MASK(PIXEL, unsigned char) CudaCommon_EXTERN_MASK(PIXEL, unsigned short) \
+    CudaCommon_EXTERN_MASK(PIXEL, short)
+
+#define CudaCommon_EXTERN_MASKS(PIXEL) CudaCommon_EXTERN_INTEGER_MASKS(PIXEL) CudaCommon_EXTERN_MASK(PIXEL, PIXEL)
+
+CudaCommon_EXTERN_INTEGER_MASKS(unsigned char);
+CudaCommon_EXTERN_INTEGER_MASKS(unsigned short);
+CudaCommon_EXTERN_INTEGER_MASKS(short);
+CudaCommon_EXTERN_MASKS(signed char);
+CudaCommon_EXTERN_MASKS(int);
+CudaCommon_EXTERN_MASKS(unsigned int);
+CudaCommon_EXTERN_MASKS(long);
+CudaCommon_EXTERN_MASKS(unsigned long);
+CudaCommon_EXTERN_MASKS(long long);
+CudaCommon_EXTERN_MASKS(unsigned long long);
+CudaCommon_EXTERN_MASKS(float);
+CudaCommon_EXTERN_MASKS(double);
+
+#undef CudaCommon_EXTERN_MASKS
+#undef CudaCommon_EXTERN_INTEGER_MASKS
+#undef CudaCommon_EXTERN_MASK
+#undef CudaCommon_EXTERN_MASK_TYPE
+#undef CudaCommon_EXTERN_INTEGER_OPERATOR
+#undef CudaCommon_EXTERN_OPERATOR
+#undef CudaCommon_EXTERN_EXPLICIT_INSTANTIATION
+#undef CudaCommon_EXTERN_MASK_PARAMS
+#undef CudaCommon_EXTERN_WEIGHTED_ADD_PARAMS
+#undef CudaCommon_EXTERN_DIVIDE_OR_ZERO_OUT_PARAMS
+#undef CudaCommon_EXTERN_BINARY_PARAMS
+
+ITK_GCC_PRAGMA_DIAG_POP()
+
+} // namespace itk
+#undef CudaCommon_EXPORT_EXPLICIT
 #endif

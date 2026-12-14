@@ -25,6 +25,7 @@
 #  undef ITK_STATIC
 #endif
 
+#include "CudaCommonExport.h"
 #include "itkIntTypes.h"
 
 namespace itk
@@ -97,8 +98,77 @@ CudaThresholdImage(itk::SizeValueType numberOfPixels,
 
 } // namespace itk
 
-// CUDA translation units get the template definitions, allowing them to
-// instantiate any compatible pixel type.
-#include "itkCudaUnaryImageOperators.hcu"
+#endif
+/** Explicit instantiations */
+#ifndef ITK_TEMPLATE_EXPLICIT_CudaUnaryImageOperators
+// CudaCommon compiles these operators for the pixel types below in
+// src/itkCudaUnaryImageOperators.cu. Other translation units, CUDA ones included, use
+// these instantiations instead of compiling them again. CUDA translation units
+// can include itkCudaUnaryImageOperators.hcu explicitly to instantiate
+// additional pixel types.
+//
+// IMPORTANT: Since within the same compilation unit,
+//            ITK_TEMPLATE_EXPLICIT_<classname> defined and undefined states
+//            need to be considered. This code *MUST* be *OUTSIDE* the header
+//            guards.
+#if defined(CudaCommon_EXPORTS)
+//   We are building this library
+#  define CudaCommon_EXPORT_EXPLICIT ITK_TEMPLATE_EXPORT
+#else
+//   We are using this library
+#  define CudaCommon_EXPORT_EXPLICIT CudaCommon_EXPORT
+#endif
+namespace itk
+{
 
+ITK_GCC_PRAGMA_DIAG_PUSH()
+ITK_GCC_PRAGMA_DIAG(ignored "-Wattributes")
+
+// Keep the full parameter list visible here: MSVC rejects decltype(OP<T>) in
+// explicit instantiation declarations (C2206).
+#define CudaCommon_EXTERN_UNARY_PARAMS(T) itk::SizeValueType, const T *, T *
+#define CudaCommon_EXTERN_THRESHOLD_PARAMS(T) itk::SizeValueType, const T *, T *, T, T, T
+
+#define CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, T, PARAMS) \
+  extern template CudaCommon_EXPORT_EXPLICIT void OP<T>(PARAMS(T));
+
+#define CudaCommon_EXTERN_OPERATOR(OP, PARAMS)                                               \
+  CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, signed char, PARAMS)                          \
+    CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, unsigned char, PARAMS)                      \
+      CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, short, PARAMS)                            \
+        CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, unsigned short, PARAMS)                 \
+          CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, int, PARAMS)                          \
+            CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, unsigned int, PARAMS)               \
+              CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, long, PARAMS)                     \
+                CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, unsigned long, PARAMS)          \
+                  CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, long long, PARAMS)            \
+                    CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, unsigned long long, PARAMS) \
+                      CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, float, PARAMS)            \
+                        CudaCommon_EXTERN_EXPLICIT_INSTANTIATION(OP, double, PARAMS)
+
+CudaCommon_EXTERN_OPERATOR(CudaSquareImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaSqrtImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaAbsImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaAcosImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaAsinImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaAtanImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaBoundedReciprocalImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaCosImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaExpImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaLogImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaLog10Image, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaRoundImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaSinImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaTanImage, CudaCommon_EXTERN_UNARY_PARAMS);
+CudaCommon_EXTERN_OPERATOR(CudaThresholdImage, CudaCommon_EXTERN_THRESHOLD_PARAMS);
+
+#undef CudaCommon_EXTERN_OPERATOR
+#undef CudaCommon_EXTERN_EXPLICIT_INSTANTIATION
+#undef CudaCommon_EXTERN_THRESHOLD_PARAMS
+#undef CudaCommon_EXTERN_UNARY_PARAMS
+
+ITK_GCC_PRAGMA_DIAG_POP()
+
+} // namespace itk
+#undef CudaCommon_EXPORT_EXPLICIT
 #endif

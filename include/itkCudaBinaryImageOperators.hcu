@@ -18,13 +18,11 @@
 #ifndef itkCudaBinaryImageOperators_hcu
 #define itkCudaBinaryImageOperators_hcu
 
-#ifdef __CUDACC__
-
-#  include "itkCudaImageOperators.hcu"
-#  include "itkNumericTraits.h"
-#  include <cmath>
-#  include <limits>
-#  include <type_traits>
+#include "itkCudaImageOperators.hcu"
+#include "itkNumericTraits.h"
+#include <cmath>
+#include <limits>
+#include <type_traits>
 
 namespace itk
 {
@@ -377,7 +375,5 @@ CudaMaskNegatedImage(itk::SizeValueType numberOfPixels,
 }
 
 } // namespace itk
-
-#endif // __CUDACC__
 
 #endif

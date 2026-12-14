@@ -18,11 +18,9 @@
 #ifndef itkCudaUnaryImageOperators_hcu
 #define itkCudaUnaryImageOperators_hcu
 
-#ifdef __CUDACC__
-
-#  include "itkCudaImageOperators.hcu"
-#  include <cmath>
-#  include <type_traits>
+#include "itkCudaImageOperators.hcu"
+#include <cmath>
+#include <type_traits>
 
 namespace itk
 {
@@ -211,7 +209,5 @@ CudaThresholdImage(itk::SizeValueType numberOfPixels,
 }
 
 } // namespace itk
-
-#endif // __CUDACC__
 
 #endif
