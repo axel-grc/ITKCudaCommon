@@ -34,10 +34,10 @@ The packages folder holds compiled extensions for a specific Python ABI/platform
 CudaCommon is built in the `Release` configuration. Set `CMAKE_BUILD_TYPE` (e.g. `CMAKE_BUILD_TYPE=Debug`) to match another configuration of ITK.
 
 ## Python pre-compiled binaries
-We only provide pre-compiled binaries for the Python package which depends on ITK. They require an NVIDIA driver supporting their CUDA version and a CUDA runtime of the same major version, either from a CUDA installation or from NVIDIA's Python packages, which the `ctk` extra installs, e.g. `python -m pip install "itk-cudacommon-cuda128[ctk]"`. CudaCommon is available on PyPI as one package per CUDA version, `itk-cudacommon-cuda<version>`: CUDA 12.8 and 13.0 for Linux and Windows. The `ctk` extra installs a CUDA runtime of the same major version and at least the minor version used to build the wheel: CUDA 12.8 or newer for `itk-cudacommon-cuda128` and CUDA 13.0 or newer for `itk-cudacommon-cuda130`. Compatibility with older minor versions of the same major version is not tested. For example, for CUDA 12.8:
+We only provide pre-compiled binaries for the Python package which depends on ITK. They require an NVIDIA driver supporting their CUDA version and a CUDA runtime of the same major version, either from a CUDA installation or from NVIDIA's Python packages, which the `ctk` extra installs, e.g. `python -m pip install "itk-cudacommon-cuda124[ctk]"`. CudaCommon is available on PyPI as one package per CUDA version, `itk-cudacommon-cuda<version>`: CUDA 12.4 and 13.0 for Linux and Windows. The `ctk` extra installs a CUDA runtime of the same major version and at least the minor version used to build the wheel: CUDA 12.4 or newer for `itk-cudacommon-cuda124` and CUDA 13.0 or newer for `itk-cudacommon-cuda130`. Compatibility with older minor versions of the same major version is not tested. For example, for CUDA 12.4:
 ```
 python -m pip install --upgrade pip
-python -m pip install itk-cudacommon-cuda128
+python -m pip install itk-cudacommon-cuda124
 ```
 The supported Python versions and platforms are listed with each package's files on PyPI, e.g. [itk-cudacommon-cuda128](https://pypi.org/project/itk-cudacommon-cuda128/#files).
 
@@ -49,7 +49,7 @@ Each workflow shows a list of *Artifacts* at the bottom of its front page if you
 To run CudaCommon Python tests with pytest, install the test dependencies from the directory containing `pyproject.toml` (`--group` requires pip 25.1 or later):
 
 ```
-python -m pip install --group test-cuda12 itk-cudacommon-cuda128
+python -m pip install --group test-cuda12 itk-cudacommon-cuda124
 ```
 
 This installs pytest, torch and cupy, which the Python tests need. Use the group matching the major CUDA version of your package (`test-cuda12` or `test-cuda13`) so that the CuPy build relies on the same CUDA runtime.

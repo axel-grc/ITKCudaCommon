@@ -44,7 +44,7 @@ dependencies = [
 # CUDA runtime from NVIDIA's Python packages instead of a CUDA installation.
 # cuda-toolkit is a package without libraries; the wheel build workflow restricts
 # it to the CUDA major version of the wheel and at least the minor version it is
-# built with, e.g. ">= 12.8, < 13". Older minor versions are not tested.
+# built with, e.g. ">= 12.4, < 13". Older minor versions are not tested.
 ctk = ["cuda-toolkit[cudart]"]
 
 [project.urls]
@@ -117,6 +117,8 @@ minimum-version = "0.8.2"
 build-dir = "build/{wheel_tag}"
 
 [dependency-groups]
-test = ["pytest>=7.0", "torch"]
-test-cuda12 = [{include-group = "test"}, "cupy-cuda12x"]
-test-cuda13 = [{include-group = "test"}, "cupy-cuda13x"]
+# torch 2.3 is the first release built against NumPy 2.
+test = ["pytest>=7.0", "torch>=2.3"]
+# CuPy 14.3 fixes falsely warning that the CUDA path cannot be detected on Windows.
+test-cuda12 = [{include-group = "test"}, "cupy-cuda12x>=14.3"]
+test-cuda13 = [{include-group = "test"}, "cupy-cuda13x>=14.3"]
